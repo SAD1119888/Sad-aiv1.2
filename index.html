@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sad ChatGPT-like AI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-container {
+            flex: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            background-color: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .chat-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid #e5e7eb;
+            background-color: #f9fafb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .chat-header h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #111827;
+        }
+        .new-chat-btn {
+            padding: 8px 16px;
+            background-color: #10a37f;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .new-chat-btn:hover {
+            background-color: #0d8f6e;
+        }
+        .chat-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .message {
+            display: flex;
+            gap: 12px;
+            max-width: 100%;
+        }
+        .message.user {
+            flex-direction: row-reverse;
+        }
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .avatar.user {
+            background-color: #10a37f;
+            color: white;
+        }
+        .avatar.assistant {
+            background-color: #f3f4f6;
+            color: #10a37f;
+            border: 1px solid #e5e7eb;
+        }
+        .message-content {
+            flex: 1;
+            max-width: 750px;
+        }
+        .message-bubble {
+            padding: 12px 16px;
+            border-radius: 12px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+        .message.user .message-bubble {
+            background-color: #10a37f;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .message.assistant .message-bubble {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            border-bottom-left-radius: 4px;
+        }
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background-color: #f3f4f6;
+            border-radius: 12px;
+            border-bottom-left-radius: 4px;
+            max-width: 750px;
+        }
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #9ca3af;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        .chat-footer {
+            padding: 16px 24px;
+            border-top: 1px solid #e5e7eb;
+            background-color: #ffffff;
+        }
+        .input-container {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+        #chat-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+            font-size: 1rem;
+            resize: none;
+            max-height: 200px;
+            min-height: 48px;
+            outline: none;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+        #chat-input:focus {
+            border-color: #10a37f;
+            box-shadow: 0 0 0 3px rgba(16, 163, 127, 0.1);
+        }
+        .send-button {
+            width: 48px;
+            height: 48px;
+            background-color: #10a37f;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+            flex-shrink: 0;
+        }
+        .send-button:hover {
+            background-color: #0d8f6e;
+        }
+        .send-button:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+        .example-prompts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+            margin: 24px;
+            padding: 0 24px;
+        }
+        .prompt-card {
+            padding: 16px;
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+            color: #4b5563;
+        }
+        .prompt-card:hover {
+            background-color: #f3f4f6;
+            border-color: #d1d5db;
+        }
+        .prompt-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #111827;
+        }
+        .prompt-icon {
+            margin-bottom: 8px;
+            font-size: 1.25rem;
+        }
+        .math-output {
+            background-color: #1f2937;
+            color: #f3f4f6;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 8px 0;
+            overflow-x: auto;
+        }
+        .copy-button {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .math-output:hover .copy-button {
+            opacity: 1;
+        }
+        .welcome-message {
+            text-align: center;
+            color: #4b5563;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .welcome-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+        .welcome-subtitle {
+            font-size: 1rem;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 768px) {
+            .chat-container {
+                margin: 0;
+                border-radius: 0;
+                height: 100vh;
+            }
+            .example-prompts {
+                grid-template-columns: 1fr;
+                padding: 0 16px;
+                margin: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>sad chat gpt AI Assistant</h1>
+            <button class="new-chat-btn" id="new-chat-btn">
+                <i class="fas fa-plus"></i> New Chat
+            </button>
+        </div>
+        
+        <div class="chat-body" id="chat-body">
+            <!-- Welcome Message -->
+            <div class="welcome-message">
+                <h2 class="welcome-title">How can I help you today?</h2>
+                <p class="welcome-subtitle">Ask me anything — from math problems to explanations, code, or general questions.fuck you, I no be chat gpt</p>
+            </div>
+            
+            <!-- Example Prompts -->
+            <div class="example-prompts">
+                <div class="prompt-card" data-prompt="Explain quantum computing in simple terms.">
+                    <div class="prompt-icon">Quantum</div>
+                    <div class="prompt-title">Explain quantum computing</div>
+                    <div>in simple terms</div>
+                </div>
+                <div class="prompt-card" data-prompt="Write a Python function to calculate fibonacci numbers.">
+                    <div class="prompt-icon">Code</div>
+                    <div class="prompt-title">Write a Python function</div>
+                    <div>to calculate fibonacci numbers</div>
+                </div>
+                <div class="prompt-card" data-prompt="Solve: If a train leaves at 2 PM traveling 60 mph, and another leaves at 3 PM traveling 80 mph, when do they meet if they're 100 miles apart?">
+                    <div class="prompt-icon">Math</div>
+                    <div class="prompt-title">Solve a word problem</div>
+                    <div>about two trains</div>
+                </div>
+                <div class="prompt-card" data-prompt="Help me write a professional email to request a deadline extension.">
+                    <div class="prompt-icon">Email</div>
+                    <div class="prompt-title">Draft a professional email</div>
+                    <div>for deadline extension</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-footer">
+            <div class="input-container">
+                <div class="input-wrapper">
+                    <textarea id="chat-input" placeholder="Message AI Assistant..." rows="1"></textarea>
+                </div>
+                <button class="send-button" id="send-button" disabled>
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const chatBody = document.getElementById('chat-body');
+        const chatInput = document.getElementById('chat-input');
+        const sendButton = document.getElementById('send-button');
+        const newChatBtn = document.getElementById('new-chat-btn');
+        const examplePrompts = document.querySelectorAll('.prompt-card');
+
+        // Auto-resize textarea
+        function autoResize() {
+            chatInput.style.height = 'auto';
+            chatInput.style.height = (chatInput.scrollHeight) + 'px';
+        }
+        chatInput.addEventListener('input', autoResize);
+
+        // Enable/disable send button
+        function toggleSendButton() {
+            sendButton.disabled = chatInput.value.trim() === '';
+        }
+        chatInput.addEventListener('input', toggleSendButton);
+
+        // Add message to chat
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'assistant'}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+            avatar.textContent = isUser ? 'U' : 'AI';
+            avatar.classList.add(isUser ? 'user' : 'assistant');
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            
+            if (!isUser) {
+                // Use marked for markdown and syntax highlighting
+                bubble.innerHTML = marked.parse(content);
+                
+                // Add copy buttons to code blocks
+                bubble.querySelectorAll('pre code').forEach(block => {
+                    const pre = block.parentElement;
+                    const wrapper = document.createElement('div');
+                    wrapper.style.position = 'relative';
+                    pre.parentNode.insertBefore(wrapper, pre);
+                    wrapper.appendChild(pre);
+                    
+                    const copyBtn = document.createElement('button');
+                    copyBtn.className = 'copy-button';
+                    copyBtn.textContent = 'Copy';
+                    copyBtn.onclick = () => {
+                        navigator.clipboard.writeText(block.textContent);
+                        copyBtn.textContent = 'Copied!';
+                        setTimeout(() => copyBtn.textContent = 'Copy', 2000);
+                    };
+                    wrapper.appendChild(copyBtn);
+                });
+            } else {
+                bubble.textContent =
